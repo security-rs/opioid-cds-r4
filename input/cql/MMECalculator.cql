@@ -105,7 +105,7 @@ define function Prescriptions(Orders List<MedicationRequest>):
             '-' + ToString(dosageInstruction.timing.repeat.frequencyMax.value),
             ''
           )
-    return {
+    return all {
       rxNormCode: rxNormCode,
       isDraft: O.status.value = 'draft',
       // NOTE: Assuming asNeeded is expressed as a boolean
@@ -132,7 +132,7 @@ medications in the given list (i.e. no additional filtering for status is perfor
 define function MME(prescriptions List<MedicationRequest>):
   (Prescriptions(prescriptions)) P
     let mmePerIngredient: OMTKLogic.CalculateMMEs({ { rxNormCode: P.rxNormCode, doseQuantity: P.dose, dosesPerDay: P.dosesPerDay } })
-    return {
+    return all {
       rxNormCode: P.rxNormCode,
       isDraft: P.isDraft,
       isPRN: P.isPRN,
@@ -148,6 +148,6 @@ medications in the given list (i.e. no additional filtering for status is perfor
 */
 define function TotalMME(prescriptions List<MedicationRequest>):
   OMTKLogic.Quantity(
-    Sum((MME(prescriptions)) M return M.mme.value),
+    Sum((MME(prescriptions)) M return all M.mme.value),
     '{MME}/d'
   )
